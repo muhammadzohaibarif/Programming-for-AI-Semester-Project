@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% set page_id = 'student' %}{% set page_title = s.name %}{% set page_sub = 'Student profile · ' ~ s.roll_no %}
+{% block content %}
+<div id="student-root" data-roll="{{ s.roll_no }}">
+<div class="card reveal" style="--i:0">
+  <div class="profile">
+    <span class="avatar lg" style="--h:{{ s.roll_no|hue }}">{{ s.name|initials }}</span>
+    <div class="grow">
+      <h2>{{ s.name }}</h2>
+      <p class="muted">Roll number {{ s.roll_no }}{% if s.section %} · {{ s.section }}{% endif %}</p>
+      <div class="chips" style="margin-top:10px">
+        {% if encodings %}<span class="chip"><i style="--c:var(--ok)"></i>Face data ready ({{ encodings }})</span>{% else %}<span class="chip"><i style="--c:var(--warn)"></i>No face data: add photos</span>{% endif %}
+        <span class="chip"><i style="--c:{{ 'var(--ok)' if me.percent >= low_threshold else 'var(--warn)' }}"></i>{{ me.percent|round|int }}% attendance</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="edit-btn"><svg class="ico"><use href="#i-edit"/></svg>Edit</button>
+      <button class="btn btn-primary" id="photos-btn"><svg class="ico"><use href="#i-camera"/></svg>Add photos</button>
+      <button class="btn btn-danger" id="delete-student"><svg class="ico"><use href="#i-trash"/></svg>Delete</button>
+    </div>
+  </div>
+  <div class="kv">
+    <div><small>Days present</small><b>{{ me.days }}</b></div>
+    <div><small>Class days</small><b>{{ class_days }}</b></div>
+    <div><small>Days absent</small><b>{{ class_days - me.days }}</b></div>
+    <div><small>Photos</small><b>{{ photos|length }}</b></div>
+    <div><small>Face encodings</small><b>{{ encodings }}</b></div>
+  </div>
+  <div style="margin-top:18px" class="bar {{ 'ok' if me.percent >= low_threshold else 'warn' }}"><i data-w="{{ me.percent }}"></i></div>
+</div>
+
+<section class="grid g-side" style="margin-top:20px">
+  <div class="card reveal" style="--i:2">
+    <div class="card-head"><h3>Face photos</h3><small>{{ photos|length }} saved</small></div>
+    {% if photos %}
+    <div class="thumbs gallery">
+      {% for p in photos %}
+      <div class="thumb"><img loading="lazy" src="{{ url_for('dataset_photo', roll=s.roll_no, filename=p) }}" alt="{{ s.name }} photo {{ loop.index }}"><button class="js-del-photo" data-file="{{ p }}" title="Delete photo">{{ '' }}<svg class="ico"><use href="#i-trash"/></svg></button></div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-sm">No photos yet. Use Add photos.</div>{% endif %}
+  </div>
+  <div class="card reveal" style="--i:3">
+    <div class="card-head"><h3>Attendance history</h3>
+      <a class="btn btn-sm" href="{{ url_for('export_records', fmt='xlsx', roll=s.roll_no) }}"><svg class="ico"><use href="#i-download"/></svg>Excel</a></div>
+    {% if history %}
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Date</th><th>Time</th><th>Match</th><th>Marked by</th></tr></thead>
+      <tbody>{% for h in history %}
+        <tr style="--r:{{ loop.index0 }}"><td>{{ h.date|nice_date }}</td><td class="mono">{{ h.time }}</td>
+          <td>{% if h.confidence is not none %}{{ (h.confidence * 100)|round|int }}%{% else %}—{% endif %}</td>
+          <td><span class="badge {{ 'ok' if h.source == 'live' else 'info' if h.source == 'photo' else 'mute' }}">{{ {'live': 'Live scan', 'photo': 'Photo', 'manual': 'Manual'}.get(h.source, 'Command line') }}</span></td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-sm">No attendance recorded for this student yet.</div>{% endif %}
+  </div>
+</section>
+</div>
+
+<div class="modal-back" id="edit-modal"><div class="modal modal-sm">
+  <div class="modal-head"><div><h3>Edit student</h3><p class="muted">Roll number {{ s.roll_no }} cannot be changed.</p></div>
+    <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <form id="edit-form">
+    <label class="field"><span>Full name</span><input class="input" name="name" required maxlength="60" value="{{ s.name }}"></label>
+    <label class="field"><span>Section or class</span><input class="input" name="section" maxlength="30" value="{{ s.section }}"></label>
+    <div class="modal-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+  </form>
+</div></div>
+
+<div class="modal-back" id="photos-modal"><div class="modal">
+  <div class="modal-head"><div><h3>Add photos for {{ s.name }}</h3><p class="muted">More photos in different light and angles make recognition more accurate.</p></div>
+    <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <form id="photos-form">
+    {% include '_photopicker.html' %}
+    <div class="modal-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit" id="photos-submit">Save photos</button></div>
+  </form>
+</div></div>
+{% endblock %}

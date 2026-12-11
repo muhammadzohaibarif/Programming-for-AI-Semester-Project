@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · FaceAttend</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+{% include '_sprite.html' %}
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="login-wrap">
+  <section class="login-side reveal" style="--i:0">
+    <span class="brand-logo big has-img"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="University logo" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/logo-placeholder.svg') }}'"></span>
+    <h1>Face<span class="grad-text">Attend</span></h1>
+    <p class="lead">AI-powered classroom attendance. Point a camera at the class and attendance is marked in seconds.</p>
+    <ul class="feature-list">
+      <li><svg class="ico"><use href="#i-zap"/></svg>Live camera recognition</li>
+      <li><svg class="ico"><use href="#i-image"/></svg>Mark a whole class from one photo</li>
+      <li><svg class="ico"><use href="#i-chart"/></svg>Reports and Excel export</li>
+      <li><svg class="ico"><use href="#i-shield"/></svg>Runs offline on your laptop</li>
+    </ul>
+  </section>
+  <section class="login-card card reveal" style="--i:2">
+    <h2>Welcome back</h2>
+    <p class="muted">Sign in to manage attendance</p>
+    {% if error %}<div class="alert bad" role="alert"><svg class="ico"><use href="#i-alert"/></svg>{{ error }}</div>{% endif %}
+    <form method="post" autocomplete="on">
+      <label class="field"><span>Username</span>
+        <div class="input-icon"><svg class="ico"><use href="#i-user"/></svg><input class="input" name="username" placeholder="admin" autofocus required></div>
+      </label>
+      <label class="field"><span>Password</span>
+        <div class="input-icon"><svg class="ico"><use href="#i-lock"/></svg><input class="input" type="password" name="password" placeholder="••••••••" required></div>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Sign in <svg class="ico"><use href="#i-arrow"/></svg></button>
+    </form>
+    {% if default_hint %}<p class="hint-box">First time? Use <b>admin</b> / <b>admin123</b> and change the password in Settings.</p>{% endif %}
+  </section>
+</div>
+</body>
+</html>

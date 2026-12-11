@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page_title|default('FaceAttend') }} · FaceAttend</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page_id|default('') }}">
+{% include '_sprite.html' %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-logo has-img"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="University logo" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/logo-placeholder.svg') }}'"></span>
+      <span class="brand-text"><b>FaceAttend</b><small>AI Classroom Attendance</small></span>
+    </a>
+    <nav class="nav">
+      <p class="nav-label">Overview</p>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if page_id == 'dashboard' }}"><svg class="ico"><use href="#i-dashboard"/></svg><span>Dashboard</span></a>
+      <p class="nav-label">Attendance</p>
+      <a href="{{ url_for('live_scan') }}" class="{{ 'active' if page_id == 'live' }}"><svg class="ico"><use href="#i-video"/></svg><span>Live Scan</span><em class="nav-tag">LIVE</em></a>
+      <a href="{{ url_for('photo_scan') }}" class="{{ 'active' if page_id == 'photo' }}"><svg class="ico"><use href="#i-image"/></svg><span>Photo Attendance</span></a>
+      <a href="{{ url_for('attendance_sheet') }}" class="{{ 'active' if page_id == 'sheet' }}"><svg class="ico"><use href="#i-check"/></svg><span>Attendance Sheet</span></a>
+      <p class="nav-label">Manage</p>
+      <a href="{{ url_for('students') }}" class="{{ 'active' if page_id in ('students', 'student') }}"><svg class="ico"><use href="#i-users"/></svg><span>Students</span></a>
+      <a href="{{ url_for('reports') }}" class="{{ 'active' if page_id == 'reports' }}"><svg class="ico"><use href="#i-chart"/></svg><span>Reports</span></a>
+      <a href="{{ url_for('settings') }}" class="{{ 'active' if page_id == 'settings' }}"><svg class="ico"><use href="#i-sliders"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="user-chip">
+        <span class="avatar" style="--h: {{ user|hue }}">{{ user|initials }}</span>
+        <span class="user-meta"><b>{{ user }}</b><small>Teacher account</small></span>
+        <a class="icon-btn" href="{{ url_for('logout') }}" title="Sign out"><svg class="ico"><use href="#i-logout"/></svg></a>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <div class="page-head">
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_sub }}</p>
+      </div>
+      <div class="top-right">
+        <div class="clock"><svg class="ico"><use href="#i-clock"/></svg><span><b id="clock-time">--:--</b><small id="clock-date"></small></span></div>
+        <div class="status {{ 'ok' if model_ready else 'warn' }}"><i class="dot"></i>{{ ('Face model ready · ' ~ enc_students ~ ' student' ~ ('s' if enc_students != 1 else '')) if model_ready else 'No face data yet' }}</div>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<div class="modal-back" id="confirm-modal">
+  <div class="modal modal-sm">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p class="muted" id="confirm-text"></p>
+    <div class="modal-actions">
+      <button class="btn" id="confirm-no">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+</body>
+</html>

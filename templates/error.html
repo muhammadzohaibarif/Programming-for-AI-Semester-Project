@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% set page_id = 'error' %}{% set page_title = 'Oops' %}{% set page_sub = 'Something is not right' %}
+{% block content %}
+<div class="card empty reveal" style="--i:0">
+  <div class="empty-code">{{ code }}</div>
+  <h2>{{ message }}</h2>
+  <p class="muted">Use the menu on the left to go back to a working page.</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</div>
+{% endblock %}

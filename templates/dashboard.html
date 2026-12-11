@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% set page_id = 'dashboard' %}{% set page_title = 'Dashboard' %}{% set page_sub = 'Overview of today’s classroom attendance' %}
+{% block content %}
+<section class="card hero reveal" style="--i:0">
+  <div>
+    <p class="eyebrow">{{ greeting }}, {{ user }}</p>
+    <h2>{{ today|nice_date }}</h2>
+    <p class="muted">
+      {% if total == 0 %}Add your first student with photos to get started.
+      {% elif present == 0 %}No attendance marked yet today. Start a live scan or upload a class photo.
+      {% else %}{{ present }} of {{ total }} students are present so far today.{% endif %}
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('live_scan') }}"><svg class="ico"><use href="#i-video"/></svg>Start live scan</a>
+      <a class="btn" href="{{ url_for('photo_scan') }}"><svg class="ico"><use href="#i-image"/></svg>Scan class photo</a>
+      <a class="btn" href="{{ url_for('students') }}"><svg class="ico"><use href="#i-plus"/></svg>Add student</a>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 260 220" aria-hidden="true">
+    <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    <circle class="ring" cx="130" cy="110" r="100" fill="none" stroke="url(#hg)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"/>
+    <circle class="ring2" cx="130" cy="110" r="80" fill="none" stroke="#4f8cff" stroke-width="1.5" stroke-dasharray="40 14" opacity=".5"/>
+    <g fill="none" stroke="url(#hg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M84 72V58a8 8 0 0 1 8-8h14M154 50h14a8 8 0 0 1 8 8v14M176 148v14a8 8 0 0 1-8 8h-14M106 170H92a8 8 0 0 1-8-8v-14"/>
+      <circle cx="130" cy="106" r="30" stroke-width="2.6"/>
+      <path d="M119 100v4M141 100v4"/><path d="M119 118c6 6 16 6 22 0"/>
+    </g>
+    <rect class="beam" x="86" y="0" width="88" height="3" rx="2" fill="#22d3ee"/>
+  </svg>
+</section>
+
+<section class="grid g4">
+  <div class="card stat lift reveal" style="--i:1;--cc:var(--accent)">
+    <div class="stat-top">Total students<span class="stat-ico"><svg class="ico"><use href="#i-users"/></svg></span></div>
+    <div class="stat-num" data-count="{{ total }}">0</div><div class="stat-sub">enrolled in the system</div>
+  </div>
+  <div class="card stat lift reveal" style="--i:2;--cc:var(--ok);--c:linear-gradient(90deg,#1fb88a,#2dd4a0)">
+    <div class="stat-top">Present today<span class="stat-ico"><svg class="ico"><use href="#i-check"/></svg></span></div>
+    <div class="stat-num" data-count="{{ present }}">0</div><div class="stat-sub">of {{ total }} students</div>
+  </div>
+  <div class="card stat lift reveal" style="--i:3;--cc:var(--bad);--c:linear-gradient(90deg,#ff5d73,#ff8a6b)">
+    <div class="stat-top">Absent today<span class="stat-ico"><svg class="ico"><use href="#i-x"/></svg></span></div>
+    <div class="stat-num" data-count="{{ absent }}">0</div><div class="stat-sub">not marked yet</div>
+  </div>
+  <div class="card stat lift reveal" style="--i:4;--cc:var(--accent-2)">
+    <div class="stat-top">Attendance rate<span class="stat-ico"><svg class="ico"><use href="#i-chart"/></svg></span></div>
+    <div class="stat-num" data-count="{{ rate }}" data-suffix="%">0%</div><div class="stat-sub">{{ class_days }} class day{{ '' if class_days == 1 else 's' }} recorded</div>
+  </div>
+</section>
+
+<section class="grid g-main">
+  <div class="card reveal" style="--i:5">
+    <div class="card-head"><h3>Attendance trend</h3><small>Last 7 class days</small></div>
+    <div class="chart-wrap" id="trend-chart"></div>
+  </div>
+  <div class="card reveal" style="--i:6">
+    <div class="card-head"><h3>Today</h3><small>{{ today|short_date }}</small></div>
+    <div id="today-donut"></div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="card reveal" style="--i:7">
+    <div class="card-head"><h3>Low attendance alerts</h3><small>Below {{ low_threshold }}%</small></div>
+    {% if low %}
+    <div class="list">
+      {% for r in low %}
+      <a class="item" style="--r:{{ loop.index0 }}" href="{{ url_for('student_detail', roll=r.roll_no) }}">
+        <span class="avatar" style="--h:{{ r.roll_no|hue }}">{{ r.name|initials }}</span>
+        <div class="grow"><b>{{ r.name }}</b><small>{{ r.roll_no }} · {{ r.days }} of {{ class_days }} days</small></div>
+        <div class="bar warn" style="width:120px"><i data-w="{{ r.percent }}"></i></div>
+        <span class="badge warn">{{ r.percent }}%</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-sm">{% if class_days %}Great news: nobody is below the minimum attendance.{% else %}Alerts appear after attendance has been recorded.{% endif %}</div>
+    {% endif %}
+  </div>
+  <div class="card reveal" style="--i:8">
+    <div class="card-head"><h3>Recent activity</h3><a class="btn btn-sm" href="{{ url_for('attendance_sheet') }}">Open sheet</a></div>
+    {% if recent %}
+    <div class="list timeline">
+      {% for a in recent %}
+      <div class="item" style="--r:{{ loop.index0 }}">
+        <span class="avatar" style="--h:{{ a.roll_no|hue }}">{{ a.name|initials }}</span>
+        <div class="grow"><b>{{ a.name }}</b><small>{{ a.date|short_date }} · {{ a.time[:5] }}{% if a.confidence is not none %} · {{ (a.confidence * 100)|round|int }}% match{% endif %}</small></div>
+        <span class="badge {{ 'ok' if a.source == 'live' else 'info' if a.source == 'photo' else 'mute' }}">{{ {'live': 'Live scan', 'photo': 'Photo', 'manual': 'Manual'}.get(a.source, 'Command line') }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-sm">No attendance has been marked yet.</div>
+    {% endif %}
+  </div>
+</section>
+<script id="dash-data" type="application/json">{{ dash|tojson }}</script>
+{% endblock %}

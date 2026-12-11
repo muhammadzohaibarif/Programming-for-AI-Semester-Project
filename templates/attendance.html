@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% set page_id = 'sheet' %}{% set page_title = 'Attendance Sheet' %}{% set page_sub = 'Review a day and correct attendance by hand' %}
+{% block content %}
+<div id="sheet-root" data-date="{{ day }}" data-total="{{ total }}">
+<div class="card reveal" style="--i:0">
+  <div class="card-head">
+    <div class="date-nav">
+      <a class="icon-btn" href="{{ url_for('attendance_sheet', date=prev_day) }}" title="Previous day"><svg class="ico"><use href="#i-left"/></svg></a>
+      <input class="input" type="date" id="sheet-date" value="{{ day }}" max="{{ today }}">
+      <a class="icon-btn" href="{{ url_for('attendance_sheet', date=next_day) }}" title="Next day"><svg class="ico"><use href="#i-right"/></svg></a>
+      {% if day != today %}<a class="btn btn-sm" href="{{ url_for('attendance_sheet') }}">Today</a>{% endif %}
+    </div>
+    <div class="row">
+      <a class="btn btn-sm" href="{{ url_for('export_sheet', fmt='csv', date=day) }}"><svg class="ico"><use href="#i-download"/></svg>CSV</a>
+      <a class="btn btn-sm" href="{{ url_for('export_sheet', fmt='xlsx', date=day) }}"><svg class="ico"><use href="#i-download"/></svg>Excel</a>
+    </div>
+  </div>
+  <p class="muted" style="margin:-6px 0 16px">{{ day|nice_date }}</p>
+  <div class="row" style="gap:28px;margin-bottom:18px">
+    <div><div class="big-num" style="color:var(--ok)" id="present-count">{{ present }}</div><small class="muted">present</small></div>
+    <div><div class="big-num" style="color:#ff8a9a" id="absent-count">{{ total - present }}</div><small class="muted">absent</small></div>
+    <div class="grow" style="min-width:200px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><small class="muted">Attendance rate</small><b id="rate-text">{{ ((present / total * 100)|round|int) if total else 0 }}%</b></div>
+      <div class="bar ok"><i id="rate-bar" data-w="{{ (present / total * 100) if total else 0 }}"></i></div></div>
+    <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="input" id="sheet-search" placeholder="Search student"></div>
+  </div>
+
+  {% if sheet %}
+  <div class="table-wrap"><table class="t">
+    <thead><tr><th>Student</th><th>Section</th><th>Status</th><th>Time</th><th>Match</th><th>Marked by</th><th class="num">Present</th></tr></thead>
+    <tbody>
+    {% for r in sheet %}
+    <tr style="--r:{{ loop.index0 }}" data-roll="{{ r.roll_no }}" data-search="{{ (r.name ~ ' ' ~ r.roll_no)|lower }}">
+      <td><a class="person" href="{{ url_for('student_detail', roll=r.roll_no) }}"><span class="avatar" style="--h:{{ r.roll_no|hue }}">{{ r.name|initials }}</span><span>{{ r.name }}<small>{{ r.roll_no }}</small></span></a></td>
+      <td>{{ r.section or '—' }}</td>
+      <td class="c-status">{% if r.present %}<span class="badge ok">Present</span>{% else %}<span class="badge bad">Absent</span>{% endif %}</td>
+      <td class="mono c-time">{{ r.time or '—' }}</td>
+      <td class="c-conf">{% if r.confidence is not none and r.present %}{{ (r.confidence * 100)|round|int }}%{% else %}—{% endif %}</td>
+      <td class="c-src">{% if r.present %}<span class="badge {{ 'ok' if r.source == 'live' else 'info' if r.source == 'photo' else 'mute' }}">{{ {'live': 'Live scan', 'photo': 'Photo', 'manual': 'Manual'}.get(r.source, 'Command line') }}</span>{% else %}—{% endif %}</td>
+      <td class="num"><label class="switch" title="Mark present or absent"><input type="checkbox" class="js-toggle" data-roll="{{ r.roll_no }}" {{ 'checked' if r.present }}><i></i></label></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+  <div class="empty"><h2>No students yet</h2><p>Add students first, then attendance can be marked here.</p><a class="btn btn-primary" href="{{ url_for('students') }}">Go to Students</a></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

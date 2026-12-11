@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% set page_id = 'photo' %}{% set page_title = 'Photo Attendance' %}{% set page_sub = 'Upload one class photo and mark everyone in it' %}
+{% block content %}
+<section class="grid g2">
+  <div class="card reveal" style="--i:0">
+    <div class="card-head"><h3>Class photo</h3><small>JPG or PNG, faces clearly visible</small></div>
+    <label class="drop" id="photo-drop">
+      <svg class="ico"><use href="#i-upload"/></svg>
+      <b>Drop the class photo here or click to choose</b>
+      <span>Larger, sharper photos recognize small faces better.</span>
+      <input type="file" id="photo-file" accept="image/*" hidden>
+    </label>
+    <div class="preview-box" id="photo-preview" hidden style="margin-top:16px"><img alt="Selected class photo" id="preview-img"></div>
+    <div class="form-row" style="margin-top:16px;align-items:end">
+      <label class="field" style="margin:0"><span>Attendance date</span><input class="input" type="date" id="scan-date" value="{{ today }}" max="{{ today }}"></label>
+      <button class="btn btn-primary btn-block" id="scan-btn" disabled><svg class="ico"><use href="#i-scan"/></svg>Scan photo</button>
+    </div>
+  </div>
+  <div class="card reveal" style="--i:1" id="result-card">
+    <div class="card-head"><h3>Result</h3><small id="result-sub">Waiting for a photo</small></div>
+    <div class="empty-sm" id="result-empty">Choose a photo and press Scan. Recognized students are marked present and shown here with the annotated picture.</div>
+    <div id="result-body" hidden>
+      <img class="result-img" id="result-img" alt="Annotated class photo">
+      <div class="grid g4" style="margin:16px 0 8px;gap:10px">
+        <div class="kv" style="grid-template-columns:1fr;margin:0"><div><small>Faces found</small><b id="r-faces">0</b></div></div>
+        <div class="kv" style="grid-template-columns:1fr;margin:0"><div><small>Marked present</small><b id="r-marked" style="color:var(--ok)">0</b></div></div>
+        <div class="kv" style="grid-template-columns:1fr;margin:0"><div><small>Already marked</small><b id="r-already" style="color:#8fb4ff">0</b></div></div>
+        <div class="kv" style="grid-template-columns:1fr;margin:0"><div><small>Unknown faces</small><b id="r-unknown" style="color:#ff8a9a">0</b></div></div>
+      </div>
+      <div class="list" id="r-list"></div>
+      <div class="row" style="margin-top:14px">
+        <a class="btn btn-sm" id="r-open" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-eye"/></svg>Open full image</a>
+        <a class="btn btn-sm" href="{{ url_for('attendance_sheet') }}"><svg class="ico"><use href="#i-check"/></svg>Attendance sheet</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

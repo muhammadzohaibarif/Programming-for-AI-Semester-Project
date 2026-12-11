@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% set page_id = 'live' %}{% set page_title = 'Live Scan' %}{% set page_sub = 'Point the camera at the class. Attendance is marked automatically.' %}
+{% block content %}
+<div id="live-root" data-interval="{{ settings.live_interval_ms }}">
+<section class="grid g-main">
+  <div class="card reveal" style="--i:0">
+    <div class="cam" id="cam-box">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <canvas id="cam-overlay"></canvas>
+      <div class="cam-off"><svg class="ico"><use href="#i-camera"/></svg><b style="color:var(--text)">Camera is off</b><span>Press Start camera. The browser will ask for permission the first time.</span></div>
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <div class="live-badge"><i></i><span id="live-text">Scanning...</span></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn btn-primary" id="cam-toggle"><svg class="ico"><use href="#i-play"/></svg>Start camera</button>
+      <select class="select" id="cam-select" style="width:auto;min-width:200px" hidden></select>
+      <span class="muted grow" style="text-align:right;font-size:13px">Tip: good light, faces toward the camera.</span>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card reveal" style="--i:1">
+      <div class="card-head"><h3>Today</h3><span class="badge info" id="faces-badge">0 faces in view</span></div>
+      <div class="row" style="gap:28px">
+        <div><div class="big-num grad-text" id="present-count">{{ present }}</div><small class="muted">present</small></div>
+        <div><div class="big-num" id="total-count" style="color:var(--muted)">{{ total }}</div><small class="muted">students</small></div>
+      </div>
+      <div class="bar" style="margin-top:16px"><i id="live-bar" data-w="{{ (present / total * 100) if total else 0 }}"></i></div>
+    </div>
+    <div class="card reveal" style="--i:2">
+      <div class="card-head"><h3>Recognized</h3><small>newest first</small></div>
+      <div class="log-list" id="log-list"><div class="empty-sm" id="log-empty">Students appear here the moment they are recognized.</div></div>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}

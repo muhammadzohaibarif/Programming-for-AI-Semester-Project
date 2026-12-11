@@ -1,0 +1,29 @@
+<div class="pp" data-photopicker>
+  <p class="field" style="margin-bottom:10px"><span style="margin:0">Face photos</span></p>
+  <div class="tabs">
+    <button type="button" class="tab on" data-role="tab" data-tab="upload">Upload photos</button>
+    <button type="button" class="tab" data-role="tab" data-tab="webcam">Use webcam</button>
+  </div>
+  <div data-pane="upload" style="margin-top:14px">
+    <label class="drop" data-role="drop">
+      <svg class="ico"><use href="#i-upload"/></svg>
+      <b>Drop photos here or click to choose</b>
+      <span>JPG or PNG. One clear face per photo, 3 to 8 photos.</span>
+      <input type="file" accept="image/*" multiple hidden data-role="file">
+    </label>
+  </div>
+  <div data-pane="webcam" hidden style="margin-top:14px">
+    <div class="cam" data-role="cambox" style="max-width:460px">
+      <video playsinline muted autoplay data-role="video"></video>
+      <div class="cam-off"><svg class="ico"><use href="#i-camera"/></svg><span>Camera is off</span></div>
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn" data-role="camstart"><svg class="ico"><use href="#i-camera"/></svg>Start camera</button>
+      <button type="button" class="btn btn-primary" data-role="capture" disabled><svg class="ico"><use href="#i-plus"/></svg>Capture photo</button>
+    </div>
+    <p class="hint">Capture 5 to 8 photos: look straight, then slightly left, right, up and down.</p>
+  </div>
+  <div class="thumbs" data-role="thumbs"></div>
+  <div class="pp-count" data-role="count">No photos added yet</div>
+</div>

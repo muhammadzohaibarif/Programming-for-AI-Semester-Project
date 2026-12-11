@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% set page_id = 'reports' %}{% set page_title = 'Reports' %}{% set page_sub = 'Attendance percentage per student, with Excel export' %}
+{% block content %}
+<form class="card reveal" style="--i:0;margin-bottom:20px" method="get" action="{{ url_for('reports') }}">
+  <div class="card-head" style="margin-bottom:0">
+    <div class="row">
+      <label class="field" style="margin:0"><span>From</span><input class="input" type="date" name="from" value="{{ date_from }}"></label>
+      <label class="field" style="margin:0"><span>To</span><input class="input" type="date" name="to" value="{{ date_to }}"></label>
+      <label class="field" style="margin:0;min-width:210px"><span>Student (for records)</span>
+        <select class="select" name="roll"><option value="">All students</option>
+          {% for s in all_students %}<option value="{{ s.roll_no }}" {{ 'selected' if s.roll_no == roll }}>{{ s.name }} ({{ s.roll_no }})</option>{% endfor %}
+        </select></label>
+      <button class="btn btn-primary" style="align-self:flex-end" type="submit"><svg class="ico"><use href="#i-search"/></svg>Apply</button>
+      {% if date_from or date_to or roll %}<a class="btn" style="align-self:flex-end" href="{{ url_for('reports') }}">Clear</a>{% endif %}
+    </div>
+    <div class="row" style="align-self:flex-end">
+      <a class="btn btn-sm" href="{{ url_for('export_report', fmt='csv', **{'from': date_from, 'to': date_to}) }}"><svg class="ico"><use href="#i-download"/></svg>Report CSV</a>
+      <a class="btn btn-sm" href="{{ url_for('export_report', fmt='xlsx', **{'from': date_from, 'to': date_to}) }}"><svg class="ico"><use href="#i-download"/></svg>Report Excel</a>
+    </div>
+  </div>
+</form>
+
+<section class="grid g4">
+  <div class="card stat lift reveal" style="--i:1;--cc:var(--accent)"><div class="stat-top">Class days<span class="stat-ico"><svg class="ico"><use href="#i-calendar"/></svg></span></div><div class="stat-num" data-count="{{ class_days }}">0</div><div class="stat-sub">days with attendance taken</div></div>
+  <div class="card stat lift reveal" style="--i:2;--cc:var(--accent-2)"><div class="stat-top">Average attendance<span class="stat-ico"><svg class="ico"><use href="#i-chart"/></svg></span></div><div class="stat-num" data-count="{{ average }}" data-decimals="1" data-suffix="%">0%</div><div class="stat-sub">across all students</div></div>
+  <div class="card stat lift reveal" style="--i:3;--cc:var(--ok);--c:linear-gradient(90deg,#1fb88a,#2dd4a0)"><div class="stat-top">Best attendance<span class="stat-ico"><svg class="ico"><use href="#i-check"/></svg></span></div><div class="stat-num" data-count="{{ best.percent if best else 0 }}" data-decimals="0" data-suffix="%">0%</div><div class="stat-sub">{{ best.name if best else 'No data yet' }}</div></div>
+  <div class="card stat lift reveal" style="--i:4;--cc:var(--warn);--c:linear-gradient(90deg,#ffb84d,#ffd36b)"><div class="stat-top">Below {{ threshold }}%<span class="stat-ico"><svg class="ico"><use href="#i-alert"/></svg></span></div><div class="stat-num" data-count="{{ low_count }}">0</div><div class="stat-sub">student{{ '' if low_count == 1 else 's' }} need attention{% if lowest %} · lowest {{ lowest.percent|round|int }}%{% endif %}</div></div>
+</section>
+
+<section class="grid g-main">
+  <div class="card reveal" style="--i:5">
+    <div class="card-head"><h3>Attendance by student</h3><small>Out of {{ class_days }} class day{{ '' if class_days == 1 else 's' }}</small></div>
+    {% if rows %}
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Student</th><th class="num">Present</th><th>Percentage</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr style="--r:{{ loop.index0 }}">
+        <td><a class="person" href="{{ url_for('student_detail', roll=r.roll_no) }}"><span class="avatar" style="--h:{{ r.roll_no|hue }}">{{ r.name|initials }}</span><span>{{ r.name }}<small>{{ r.roll_no }}</small></span></a></td>
+        <td class="num">{{ r.days }}/{{ class_days }}</td>
+        <td><div class="cell-bar"><div class="bar {{ 'ok' if r.percent >= threshold else 'warn' }}" style="flex:1"><i data-w="{{ r.percent }}"></i></div><b>{{ r.percent|round(1) }}%</b></div></td>
+        <td>{% if not class_days %}<span class="badge mute">No data</span>{% elif r.percent >= threshold %}<span class="badge ok">Good</span>{% else %}<span class="badge warn">Low</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="empty-sm">No students yet.</div>{% endif %}
+  </div>
+  <div class="card reveal" style="--i:6">
+    <div class="card-head"><h3>Overall status</h3><small>Minimum {{ threshold }}%</small></div>
+    <div id="status-donut"></div>
+  </div>
+</section>
+
+<section class="card reveal" style="--i:7">
+  <div class="card-head"><h3>Attendance records</h3>
+    <div class="row"><small>{{ records|length }} shown (newest first)</small>
+      <a class="btn btn-sm" href="{{ url_for('export_records', fmt='xlsx', roll=roll, **{'from': date_from, 'to': date_to}) }}"><svg class="ico"><use href="#i-download"/></svg>Excel</a></div></div>
+  {% if records %}
+  <div class="table-wrap"><table class="t">
+    <thead><tr><th>Date</th><th>Time</th><th>Student</th><th>Match</th><th>Marked by</th></tr></thead>
+    <tbody>{% for a in records %}
+      <tr style="--r:{{ [loop.index0, 12]|min }}"><td>{{ a.date|nice_date }}</td><td class="mono">{{ a.time }}</td>
+        <td><a class="person" href="{{ url_for('student_detail', roll=a.roll_no) }}">{{ a.name }}<small style="display:inline;margin-left:8px">{{ a.roll_no }}</small></a></td>
+        <td>{% if a.confidence is not none %}{{ (a.confidence * 100)|round|int }}%{% else %}—{% endif %}</td>
+        <td><span class="badge {{ 'ok' if a.source == 'live' else 'info' if a.source == 'photo' else 'mute' }}">{{ {'live': 'Live scan', 'photo': 'Photo', 'manual': 'Manual'}.get(a.source, 'Command line') }}</span></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-sm">No records for this selection.</div>{% endif %}
+</section>
+<script id="report-data" type="application/json">{{ {'good': rows|length - low_count, 'low': low_count, 'has': class_days > 0}|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% set page_id = 'students' %}{% set page_title = 'Students' %}{% set page_sub = 'Enroll students and manage their face photos' %}
+{% block content %}
+<div class="card reveal" style="--i:0">
+  <div class="card-head">
+    <div class="row">
+      <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="input" id="student-search" placeholder="Search by name, roll number or section"></div>
+      <span class="badge info">{{ students|length }} student{{ '' if students|length == 1 else 's' }}</span>
+    </div>
+    <div class="row">
+      <button class="btn" id="rebuild-btn" title="Re-read every photo in the dataset folder and rebuild the face data"><svg class="ico"><use href="#i-refresh"/></svg>Rebuild face data</button>
+      <button class="btn btn-primary" id="add-student-btn"><svg class="ico"><use href="#i-plus"/></svg>Add student</button>
+    </div>
+  </div>
+
+  {% if students %}
+  <div class="table-wrap">
+    <table class="t" id="students-table">
+      <thead><tr><th>Student</th><th>Section</th><th class="num">Photos</th><th>Face data</th><th>Attendance</th><th class="num">Actions</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      <tr style="--r:{{ loop.index0 }}" data-search="{{ (s.name ~ ' ' ~ s.roll_no ~ ' ' ~ s.section)|lower }}">
+        <td><a class="person" href="{{ url_for('student_detail', roll=s.roll_no) }}"><span class="avatar" style="--h:{{ s.roll_no|hue }}">{{ s.name|initials }}</span><span>{{ s.name }}<small>{{ s.roll_no }}</small></span></a></td>
+        <td>{{ s.section or '—' }}</td>
+        <td class="num">{{ s.photos }}</td>
+        <td>{% if s.encodings %}<span class="badge ok">Ready · {{ s.encodings }}</span>{% else %}<span class="badge warn">No face data</span>{% endif %}</td>
+        <td><div class="cell-bar"><div class="bar {{ 'ok' if s.percent >= low_threshold else 'warn' }}" style="flex:1"><i data-w="{{ s.percent }}"></i></div><b>{{ s.percent|round|int }}%</b></div></td>
+        <td class="num">
+          <a class="icon-btn" style="display:inline-grid" href="{{ url_for('student_detail', roll=s.roll_no) }}" title="View"><svg class="ico"><use href="#i-eye"/></svg></a>
+          <button class="icon-btn js-delete" style="display:inline-grid" data-roll="{{ s.roll_no }}" data-name="{{ s.name }}" title="Delete"><svg class="ico"><use href="#i-trash"/></svg></button>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-sm" id="no-match" hidden>No student matches your search.</div>
+  {% else %}
+  <div class="empty">
+    <svg class="ico" style="width:46px;height:46px;color:var(--accent)"><use href="#i-users"/></svg>
+    <h2>No students yet</h2>
+    <p>Add a student with a few clear face photos. You can upload files or capture them with the webcam.</p>
+    <button class="btn btn-primary" id="add-student-btn-2"><svg class="ico"><use href="#i-plus"/></svg>Add the first student</button>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-back" id="add-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3>Add student</h3><p class="muted">Enter the details and add 3 to 8 clear photos of the face.</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+    <form id="add-form" autocomplete="off">
+      <div class="form-row">
+        <label class="field"><span>Roll number *</span><input class="input" name="roll_no" required maxlength="30" placeholder="24-UON-0347"></label>
+        <label class="field"><span>Full name *</span><input class="input" name="name" required maxlength="60" placeholder="Ali Khan"></label>
+      </div>
+      <label class="field"><span>Section or class (optional)</span><input class="input" name="section" maxlength="30" placeholder="BSCS 5A"></label>
+      {% include '_photopicker.html' %}
+      <div class="modal-actions">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="add-submit">Save student</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

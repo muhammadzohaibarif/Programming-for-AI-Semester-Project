@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Private student data
+class_photos/*
+!class_photos/README.txt
+dataset/*
+!dataset/README.txt
+
+# Generated output
+output/*
+!output/.gitkeep
+

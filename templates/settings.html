@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% set page_id = 'settings' %}{% set page_title = 'Settings' %}{% set page_sub = 'Recognition accuracy, account and data' %}
+{% block content %}
+<section class="grid g2">
+  <div class="card reveal" style="--i:0">
+    <div class="card-head"><h3>Recognition</h3><small>Applies immediately</small></div>
+    <form id="settings-form">
+      <div class="field">
+        <div class="rng-row"><span style="font-weight:600;color:var(--muted);font-size:13px">Match tolerance</span><b id="tol-label"></b></div>
+        <input type="range" id="tolerance" name="tolerance" min="0.35" max="0.65" step="0.01" value="{{ settings.tolerance }}">
+        <div class="scale"><span>Strict (fewer wrong names)</span><span>Lenient (fewer Unknown)</span></div>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Face detector</span>
+          <select class="select" name="detection_model"><option value="hog" {{ 'selected' if settings.detection_model == 'hog' }}>HOG (fast, recommended)</option><option value="cnn" {{ 'selected' if settings.detection_model == 'cnn' }}>CNN (accurate, needs a GPU)</option></select></label>
+        <label class="field"><span>Small faces (upsample)</span>
+          <select class="select" name="upsample">{% for n in (1, 2, 3) %}<option value="{{ n }}" {{ 'selected' if settings.upsample|int == n }}>{{ n }}{{ ' (default)' if n == 1 else ' (slower, finds smaller faces)' }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Minimum attendance (%)</span><input class="input" type="number" min="1" max="100" name="low_attendance" value="{{ settings.low_attendance }}"></label>
+        <label class="field"><span>Live scan interval (ms)</span><input class="input" type="number" min="300" max="5000" step="100" name="live_interval_ms" value="{{ settings.live_interval_ms }}"></label>
+      </div>
+      <button class="btn btn-primary" type="submit" id="settings-save"><svg class="ico"><use href="#i-check"/></svg>Save settings</button>
+    </form>
+  </div>
+
+  <div class="stack">
+    <div class="card reveal" style="--i:1">
+      <div class="card-head"><h3>Change password</h3></div>
+      <form id="password-form">
+        <label class="field"><span>Current password</span><input class="input" type="password" name="current" required autocomplete="current-password"></label>
+        <label class="field"><span>New password (6+ characters)</span><input class="input" type="password" name="new" required minlength="6" autocomplete="new-password"></label>
+        <button class="btn" type="submit"><svg class="ico"><use href="#i-lock"/></svg>Update password</button>
+      </form>
+    </div>
+    <div class="card reveal kpi-list" style="--i:2">
+      <div class="card-head"><h3>System</h3></div>
+      <div class="list">
+        <div class="item"><b>Students</b><span class="badge info">{{ stats.students }}</span></div>
+        <div class="item"><b>Students with face data</b><span class="badge {{ 'ok' if stats.students_with_faces == stats.students else 'warn' }}">{{ stats.students_with_faces }}</span></div>
+        <div class="item"><b>Face encodings stored</b><span class="badge info">{{ stats.encodings }}</span></div>
+        <div class="item"><b>Class days recorded</b><span class="badge info">{{ stats.class_days }}</span></div>
+        <div class="item"><b>Database file</b><span class="badge mute">{{ stats.database }}</span></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="rebuild-btn"><svg class="ico"><use href="#i-refresh"/></svg>Rebuild face data</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="card danger-zone reveal" style="--i:3">
+  <div class="card-head" style="margin-bottom:0">
+    <div><h3 style="color:#ff8a9a">Danger zone</h3><p class="muted">Delete every attendance record. Students and photos are kept.</p></div>
+    <button class="btn btn-danger" id="reset-btn"><svg class="ico"><use href="#i-trash"/></svg>Reset attendance</button>
+  </div>
+</section>
+
+<div class="modal-back" id="reset-modal"><div class="modal modal-sm">
+  <h3>Reset all attendance?</h3>
+  <p class="muted">This cannot be undone. Type <b>RESET</b> to confirm.</p>
+  <input class="input" id="reset-input" style="margin-top:14px" placeholder="RESET" autocomplete="off">
+  <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn btn-danger" id="reset-yes">Delete records</button></div>
+</div></div>
+{% endblock %}
